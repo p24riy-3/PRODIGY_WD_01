@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Landing Page</title>
+
+<style>
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Navbar */
+nav {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    padding: 15px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.4s;
+    z-index: 1000;
+
+    /* Glass effect */
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Scroll effect */
+nav.scrolled {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+/* Logo */
+.logo {
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* Menu */
+ul {
+    list-style: none;
+    display: flex;
+}
+
+ul li {
+    margin: 0 20px;
+    position: relative;
+}
+
+/* Modern hover underline */
+ul li a {
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+    transition: 0.3s;
+    padding: 5px;
+}
+
+/* Animated underline */
+ul li a::after {
+    content: "";
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    background: yellow;
+    left: 0;
+    bottom: 0;
+    transition: 0.3s;
+}
+
+ul li a:hover::after {
+    width: 100%;
+}
+
+/* Sections */
+section {
+    height: 100vh;
+    padding-top: 80px;
+    text-align: center;
+    font-size: 30px;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Gradient backgrounds */
+#home { background: linear-gradient(135deg, #667eea, #764ba2); }
+#about { background: linear-gradient(135deg, #ff9a9e, #fad0c4); }
+#services { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+#contact { background: linear-gradient(135deg, #fa709a, #fee140); }
+
+/* Hide toggle in desktop */
+.menu-toggle {
+    display: none;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+
+    nav {
+        padding: 15px 20px;
+    }
+
+    /* Slide menu */
+    ul {
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 250px;
+        height: 100vh;
+        background: rgba(0,0,0,0.9);
+        padding-top: 80px;
+        transition: 0.4s;
+    }
+
+    ul.active {
+        right: 0;
+    }
+
+    ul li {
+        margin: 20px 0;
+    }
+
+    .menu-toggle {
+        display: block;
+        color: white;
+        font-size: 26px;
+        cursor: pointer;
+        z-index: 1001;
+    }
+}
+
+</style>
+
+</head>
+<body>
+
+<!-- Navbar -->
+<nav id="navbar">
+    <div class="logo">MySite</div>
+
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+
+    <ul id="menu">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+</nav>
+
+<!-- Sections -->
+<section id="home">Home Section</section>
+<section id="about">About Section</section>
+<section id="services">Services Section</section>
+<section id="contact">Contact Section</section>
+
+<script>
+// Scroll effect
+window.addEventListener("scroll", function () {
+    let navbar = document.getElementById("navbar");
+    navbar.classList.toggle("scrolled", window.scrollY > 50);
+});
+
+// Toggle menu + icon change
+function toggleMenu() {
+    let menu = document.getElementById("menu");
+    let toggle = document.querySelector(".menu-toggle");
+
+    menu.classList.toggle("active");
+
+    if (menu.classList.contains("active")) {
+        toggle.innerHTML = "✖";
+    } else {
+        toggle.innerHTML = "☰";
+    }
+}
+
+// Close menu on link click
+document.querySelectorAll("#menu a").forEach(link => {
+    link.addEventListener("click", () => {
+        document.getElementById("menu").classList.remove("active");
+        document.querySelector(".menu-toggle").innerHTML = "☰";
+    });
+});</script>
+
+</body>
+</html>
