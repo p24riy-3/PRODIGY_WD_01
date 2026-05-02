@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Stopwatch</title>
+
+<style>
+:root {
+    --bg: #111;
+    --card: rgba(255,255,255,0.1);
+    --text: #fff;
+}
+
+.light {
+    --bg: #f5f5f5;
+    --card: #fff;
+    --text: #000;
+}
+
+/* Animated Gradient Background */
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(-45deg, #667eea, #764ba2, #ff6a00, #ee0979);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Background Animation */
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Glassmorphism Card */
+.container {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Floating Animation */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Timer Glow Effect */
+#display {
+    font-size: 45px;
+    margin: 20px 0;
+    text-shadow: 0 0 10px #fff, 0 0 20px #00f;
+}
+
+/* Buttons */
+button {
+    padding: 10px 18px;
+    margin: 8px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+/* Hover Animation */
+button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 10px #fff;
+}
+
+/* Button Colors */
+.start { background: #00c853; color: white; }
+.pause { background: #ffab00; }
+.reset { background: #d50000; color: white; }
+.lap { background: #2962ff; color: white; }
+.toggle { background: #aa00ff; color: white; }
+
+/* Lap List */
+li {
+    list-style: none;
+    background: rgba(255,255,255,0.2);
+    margin: 5px;
+    padding: 8px;
+    border-radius: 8px;
+    animation: fadeIn 0.5s ease;
+}
+
+/* Fade Animation for laps */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+/* ✅ Force Light Mode when toggled */
+body.light {
+    background: #f5f5f5 !important;
+    color: #000 !important;
+}
+
+/* Light mode container */
+body.light .container {
+    background: #ffffff !important;
+    color: #000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>⏱ Stopwatch</h1>
+    <div id="display">00:00:00.000</div>
+
+    <button class="start" onclick="start()">Start</button>
+    <button class="pause" onclick="pause()">Pause</button>
+    <button class="reset" onclick="reset()">Reset</button>
+    <button class="lap" onclick="lap()">Lap</button>
+    <button class="toggle" onclick="toggleMode()">🌙 Toggle Mode</button>
+
+    <h3>Lap Times</h3>
+    <ul id="laps"></ul>
+</div>
+
+<!-- Sound -->
+<audio id="lapSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+<script>
+let startTime = 0;
+let elapsedTime = 0;
+let timerInterval;
+let running = false;
+
+// Load saved laps
+window.onload = () => {
+    let savedLaps = JSON.parse(localStorage.getItem("laps")) || [];
+    savedLaps.forEach(l => addLapToUI(l));
+};
+
+// Format time
+function formatTime(time) {
+    let ms = time % 1000;
+    let sec = Math.floor((time / 1000) % 60);
+    let min = Math.floor((time / (1000 * 60)) % 60);
+    let hr = Math.floor(time / (1000 * 60 * 60));
+
+    return `${String(hr).padStart(2,'0')}:${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(ms).padStart(3,'0')}`;
+}
+
+// Start
+function start() {
+    if (running) return;
+    running = true;
+    startTime = Date.now() - elapsedTime;
+
+    timerInterval = setInterval(() => {
+        elapsedTime = Date.now() - startTime;
+        display.innerText = formatTime(elapsedTime);
+    }, 10);
+}
+
+// Pause
+function pause() {
+    running = false;
+    clearInterval(timerInterval);
+}
+
+// Reset
+function reset() {
+    running = false;
+    clearInterval(timerInterval);
+    elapsedTime = 0;
+    display.innerText = "00:00:00.000";
+    localStorage.removeItem("laps");
+    laps.innerHTML = "";
+}
+
+// Lap
+function lap() {
+    if (!running) return;
+
+    let time = display.innerText;
+
+    // 🔊 FIXED SOUND CODE
+    let sound = document.getElementById("lapSound");
+    sound.currentTime = 0;   // restart sound
+    sound.play().catch(() => {}); // avoid error
+
+    let savedLaps = JSON.parse(localStorage.getItem("laps")) || [];
+    savedLaps.push(time);
+    localStorage.setItem("laps", JSON.stringify(savedLaps));
+
+    addLapToUI(time);
+}
+// Add lap to UI
+function addLapToUI(time) {
+    let li = document.createElement("li");
+    li.innerText = time;
+    laps.appendChild(li);
+}
+
+// Dark/Light toggle
+function toggleMode() {
+    document.body.classList.toggle("light");
+
+    let btn = document.querySelector(".toggle");
+    btn.innerText = document.body.classList.contains("light")
+        ? "☀ Light Mode"
+        : "🌙 Dark Mode";
+}
+// Keyboard shortcut (Space = Start/Pause)
+document.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+        e.preventDefault();
+        running ? pause() : start();
+    }
+});
+// 🔓 Unlock sound on first user click
+document.body.addEventListener("click", () => {
+    let sound = document.getElementById("lapSound");
+    sound.play().then(() => sound.pause());
+}, { once: true });
+</script>
+
+</body>
+</html>
